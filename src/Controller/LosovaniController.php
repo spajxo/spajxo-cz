@@ -19,7 +19,8 @@ class LosovaniController extends AbstractController
 {
     /**
      * The same draw in the look of each account it is run for: theme class in app.css, logo, account
-     * excluded by default so its own replies cannot win.
+     * excluded by default so its own replies cannot win, and the winner shown in an embroidery hoop
+     * or on a café ticket.
      */
     private const array BRANDS = [
         'losovani' => [
@@ -30,6 +31,7 @@ class LosovaniController extends AbstractController
             'account' => '@vercinc_vysivky',
             'fonts' => 'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Nunito:wght@400;600;700&family=Special+Elite&display=swap',
             'confetti' => '#d9a593',
+            'winner' => 'hoop',
         ],
         'losovani_visnovka' => [
             'name' => 'Bistro Višňovka',
@@ -39,6 +41,9 @@ class LosovaniController extends AbstractController
             'account' => '@bistrovisnovka',
             'fonts' => 'https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400..700&family=Work+Sans:wght@400;500;600;700&display=swap',
             'confetti' => '#4a7fd4',
+            'winner' => 'ticket',
+            'ticket' => 'Výherce',
+            'ticketFooter' => 'Kavárna · Bistro · Pekárna',
         ],
     ];
 
