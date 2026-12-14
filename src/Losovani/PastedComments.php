@@ -39,8 +39,23 @@ class PastedComments
     private const string LINE = '~^(?<reply>↳|>|└)?\s*@?(?<username>[A-Za-z0-9._]{1,30})\s*[|│¦:]\s*(?<text>.*?)\s*(?<uncertain>\[nejist[ée]\])?$~u';
     private const string SCREENSHOT = '~^(?:#+\s*)?(?:screenshot|snímek|obrázek)?\s*(?<number>\d{1,3})\s*[:.)]?$~iu';
 
+    /** The line above each comment in text copied from instagram.com, in Czech or English. */
+    private const string WEB_PICTURE = '~^(?:Profilový obrázek (?<cs>[A-Za-z0-9._]{1,30})|(?<en>[A-Za-z0-9._]{1,30})\'s profile picture)$~u';
+    /** The age of a comment on instagram.com ("5 h", "6 d", "3 t", "1 r", "2 w"), optionally "· Upraveno". */
+    private const string WEB_TIME = '~^\d+\s*(?:s|min|h|d|t|týd\.?|w|r|y)(?:\s*·\s*\S+)?$~u';
+    /** Buttons and counters copied along with the comments. */
+    private const string WEB_NOISE = '~^(?:Odpovědět|Reply|To se mi líbí|Like|Zobrazit překlad|See translation|Autor|Author|Upraveno|Edited|(?:Zobrazit|Skrýt|View|Hide) (?:všechny )?(?:odpovědi|replies|all replies).*|[\d\s]+(?:To se mi líbí|likes?|odpověd[íi]|replies)|—+)$~u';
+
     public static function parse(string $text): Post
     {
+        $text = str_replace("\r", '', $text);
+        if (str_contains($text, 'Profilový obrázek ') || str_contains($text, "'s profile picture")) {
+            $post = self::parseWebCopy($text);
+            if (null !== $post) {
+                return $post;
+            }
+        }
+
         /** @var array<int, list<Comment>> $groups comments per screenshot, 0 = before any "# N" line */
         $groups = [];
         $skipped = [];
@@ -110,10 +125,61 @@ class PastedComments
         }
 
         if ([] === $comments) {
-            throw new \InvalidArgumentException('Ve vloženém textu jsem nenašel žádný komentář ve tvaru „@jméno | text“.');
+            throw new \InvalidArgumentException('Ve vloženém textu jsem nenašel žádný komentář: vlož text zkopírovaný ze stránky příspěvku na instagram.com, nebo řádky „@jméno | text“ od Clauda.');
         }
 
         return new Post($comments, $skipped, $screenshots, $repeats);
+    }
+
+    /**
+     * Text copied from the post page on instagram.com (select all, copy): each comment is a block of
+     * "Profilový obrázek user", "user", its age and then its text, possibly on several lines. The page lists
+     * every comment once, so nothing is deduplicated. When the copy starts with the post header (account,
+     * place), the first block is the caption and is left out. Replies are copied only when expanded and
+     * carry no mark, so they count as comments.
+     */
+    private static function parseWebCopy(string $text): ?Post
+    {
+        $lines = array_map(trim(...), explode("\n", $text));
+        $starts = array_keys(array_filter($lines, static fn (string $line) => (bool) preg_match(self::WEB_PICTURE, $line)));
+        if ([] === $starts) {
+            return null;
+        }
+
+        // A copy cut off mid-line ends with the start of the next "Profilový obrázek".
+        $last = count($lines) - 1;
+        while ($last > $starts[array_key_last($starts)] && ('' === $lines[$last] || (mb_strlen($lines[$last]) >= 2 && str_starts_with('Profilový obrázek', $lines[$last])))) {
+            --$last;
+        }
+
+        $header = array_filter(array_slice($lines, 0, $starts[0]), static fn (string $line) => '' !== $line && 'document:' !== $line);
+        $comments = [];
+        foreach ($starts as $index => $start) {
+            preg_match(self::WEB_PICTURE, $lines[$start], $match);
+            $username = '' !== ($match['cs'] ?? '') ? $match['cs'] : $match['en'];
+            $end = $starts[$index + 1] ?? $last + 1;
+            $body = array_slice($lines, $start + 1, $end - $start - 1);
+
+            // The account name repeats under the picture, then the age of the comment.
+            if ([] !== $body && 0 === strcasecmp($body[0], $username)) {
+                array_shift($body);
+            }
+            $body = array_values(array_filter($body, static fn (string $line) => '' !== $line && !preg_match(self::WEB_NOISE, $line)));
+            if ([] !== $body && preg_match(self::WEB_TIME, $body[0])) {
+                array_shift($body);
+            }
+
+            if (0 === $index && [] !== $header) {
+                continue;
+            }
+            $comments[] = new Comment($username, implode(' ', $body));
+        }
+
+        if ([] === $comments) {
+            return null;
+        }
+
+        return new Post($comments);
     }
 
     /**
