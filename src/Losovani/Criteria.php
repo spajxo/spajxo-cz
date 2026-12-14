@@ -25,11 +25,11 @@ class Criteria
 
         return new self(
             keyword: trim($request->request->getString('keyword')),
-            minMentions: max(0, $request->request->getInt('min_mentions')),
+            minMentions: max(0, (int) $request->request->getString('min_mentions')),
             onePerUser: $request->request->getBoolean('one_per_user'),
             includeReplies: $request->request->getBoolean('include_replies'),
             excluded: array_values(array_map(static fn (string $name) => ltrim($name, '@'), $excluded)),
-            winners: max(1, min(50, $request->request->getInt('winners', 1))),
+            winners: max(1, min(50, (int) $request->request->getString('winners', '1'))),
         );
     }
 }

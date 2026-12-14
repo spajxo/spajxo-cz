@@ -31,10 +31,6 @@
     --color-wood: #c9a072;
     --color-wood-light: #e6caa2;
 
-    /* Used by the /hlasovani theme */
-    --color-brown: #5c4930;
-    --color-caramel-light: #e9d7c9;
-
     --color-border: oklch(0.28 0.02 240);
     --color-input: oklch(0.28 0.02 240);
     --color-ring: oklch(0.72 0.14 220);
@@ -80,7 +76,7 @@ body {
     background-size: 6px 6px;
 }
 
-/* /hlasovani: the look of bistro-visnovka.cz (white and warm cream, caramel #b58265, dark brown #5c4930,
+/* /losovani-visnovka: the look of bistro-visnovka.cz (white and warm cream, caramel #b58265, dark brown #5c4930,
    Crimson Text headings over Work Sans, black tree-ring logo). */
 .theme-visnovka {
     --font-sans: "Work Sans", ui-sans-serif, system-ui, sans-serif;
@@ -102,4 +98,10 @@ body {
     --color-border: #e7dccf;
     --color-input: #e7dccf;
     --color-ring: #b58265;
+
+    /* The /losovani template's hoop, ribbon and warning colors and its typewriter font, in Višňovka's palette. */
+    --font-typewriter: "Crimson Text", ui-serif, Georgia, serif;
+    --color-wood: #b58265;
+    --color-wood-light: #e9d7c9;
+    --color-coral: #9b1c2e;
 }

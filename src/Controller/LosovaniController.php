@@ -17,12 +17,38 @@ use Symfony\Component\Routing\Attribute\Route;
  */
 class LosovaniController extends AbstractController
 {
+    /**
+     * The same draw in the look of each account it is run for: theme class in app.css, logo, account
+     * excluded by default so its own replies cannot win.
+     */
+    private const array BRANDS = [
+        'losovani' => [
+            'name' => 'Verčinc výšivky',
+            'theme' => 'theme-vysivky',
+            'logo' => 'images/vercinc-vysivky-logo.webp',
+            'tagline' => 'Vyšijeme to poctivě, stejně jako losování 🧵',
+            'account' => '@vercinc_vysivky',
+            'fonts' => 'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Nunito:wght@400;600;700&family=Special+Elite&display=swap',
+            'confetti' => '#d9a593',
+        ],
+        'losovani_visnovka' => [
+            'name' => 'Bistro Višňovka',
+            'theme' => 'theme-visnovka',
+            'logo' => 'images/visnovka-logo.png',
+            'tagline' => 'Losujeme poctivě, jako když se peče 🍒',
+            'account' => '@bistrovisnovka',
+            'fonts' => 'https://fonts.googleapis.com/css2?family=Crimson+Text:wght@400;600;700&family=Work+Sans:wght@400;500;600;700&display=swap',
+            'confetti' => '#9b1c2e',
+        ],
+    ];
+
     public function __construct(
         private readonly Draw $draw,
     ) {
     }
 
     #[Route('/losovani', name: 'losovani', methods: ['GET', 'POST'])]
+    #[Route('/losovani-visnovka', name: 'losovani_visnovka', methods: ['GET', 'POST'])]
     public function index(Request $request): Response
     {
         $result = null;
@@ -33,7 +59,8 @@ class LosovaniController extends AbstractController
                 $post = PastedComments::parse($request->request->getString('pasted'));
                 $criteria = Criteria::fromRequest($request);
                 // The comment count Instagram shows, to check that the transcription missed nothing.
-                $expected = $request->request->getInt('expected') ?: null;
+                // Read as a string: the field is optional and getInt() rejects an empty value with a 400.
+                $expected = (int) $request->request->getString('expected') ?: null;
                 $result = ['post' => $post, 'criteria' => $criteria, 'expected' => $expected] + $this->draw->run($post, $criteria);
             } catch (\InvalidArgumentException $exception) {
                 $error = $exception->getMessage();
@@ -46,6 +73,7 @@ class LosovaniController extends AbstractController
             'result' => $result,
             'error' => $error,
             'prompt' => PastedComments::PROMPT,
+            'brand' => self::BRANDS[$request->attributes->getString('_route')],
         ]);
         $response->headers->set('X-Robots-Tag', 'noindex, nofollow');
 
