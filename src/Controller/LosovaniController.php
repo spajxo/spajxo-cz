@@ -42,7 +42,7 @@ class LosovaniController extends AbstractController
             'fonts' => 'https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400..700&family=Work+Sans:wght@400;500;600;700&display=swap',
             'confetti' => '#4a7fd4',
             'winner' => 'ticket',
-            'ticket' => 'Šťastný los',
+            'ticket' => 'Výherce',
             'ticketFooter' => 'Kavárna · Bistro · Pekárna',
         ],
     ];
