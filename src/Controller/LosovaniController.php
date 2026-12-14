@@ -35,10 +35,10 @@ class LosovaniController extends AbstractController
             'name' => 'Bistro Višňovka',
             'theme' => 'theme-visnovka',
             'logo' => 'images/visnovka-logo.png',
-            'tagline' => 'Losujeme poctivě, jako když se peče 🍒',
+            'tagline' => 'Místo pro malé i velké radosti 💙',
             'account' => '@bistrovisnovka',
-            'fonts' => 'https://fonts.googleapis.com/css2?family=Crimson+Text:wght@400;600;700&family=Work+Sans:wght@400;500;600;700&display=swap',
-            'confetti' => '#9b1c2e',
+            'fonts' => 'https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400..700&family=Work+Sans:wght@400;500;600;700&display=swap',
+            'confetti' => '#4a7fd4',
         ],
     ];
 

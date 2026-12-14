@@ -76,32 +76,32 @@ body {
     background-size: 6px 6px;
 }
 
-/* /losovani-visnovka: the look of bistro-visnovka.cz (white and warm cream, caramel #b58265, dark brown #5c4930,
-   Crimson Text headings over Work Sans, black tree-ring logo). */
+/* /losovani-visnovka: the look of the @bistrovisnovka Instagram (aqua logo circle #b7e6ec, black Didone
+   wordmark, deep indigo #1a1539 of their posts, blue 💙 accents). */
 .theme-visnovka {
     --font-sans: "Work Sans", ui-sans-serif, system-ui, sans-serif;
-    --font-display: "Crimson Text", ui-serif, Georgia, serif;
+    --font-display: "Bodoni Moda", ui-serif, Georgia, serif;
 
-    --color-background: #faf6f1;
-    --color-foreground: #3b2f22;
+    --color-background: #eef8fa;
+    --color-foreground: #1a1539;
     --color-card: #ffffff;
-    --color-card-foreground: #3b2f22;
-    --color-primary: #b58265;
+    --color-card-foreground: #1a1539;
+    --color-primary: #1a1539;
     --color-primary-foreground: #ffffff;
-    --color-secondary: #f3ebe2;
-    --color-secondary-foreground: #5c4930;
-    --color-muted: #f3ebe2;
-    --color-muted-foreground: #7a6a5a;
-    --color-accent: #f3ebe2;
-    --color-accent-foreground: #5c4930;
-    --color-destructive: #b5452f;
-    --color-border: #e7dccf;
-    --color-input: #e7dccf;
-    --color-ring: #b58265;
+    --color-secondary: #dcf1f4;
+    --color-secondary-foreground: #1a1539;
+    --color-muted: #dcf1f4;
+    --color-muted-foreground: #5a5f7a;
+    --color-accent: #dcf1f4;
+    --color-accent-foreground: #1a1539;
+    --color-destructive: #b3261e;
+    --color-border: #c9e6eb;
+    --color-input: #c9e6eb;
+    --color-ring: #1a1539;
 
     /* The /losovani template's hoop, ribbon and warning colors and its typewriter font, in Višňovka's palette. */
-    --font-typewriter: "Crimson Text", ui-serif, Georgia, serif;
-    --color-wood: #b58265;
-    --color-wood-light: #e9d7c9;
-    --color-coral: #9b1c2e;
+    --font-typewriter: "Bodoni Moda", ui-serif, Georgia, serif;
+    --color-wood: #1a1539;
+    --color-wood-light: #b7e6ec;
+    --color-coral: #b3261e;
 }
