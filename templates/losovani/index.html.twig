@@ -103,7 +103,7 @@
         {% if result %}
             {% set pasted = result.entries|length %}
             <section class="space-y-10">
-                {# Phones: one big hoop for a single winner, two smaller ones per row for several. #}
+                {# Phones: one big hoop (or ticket) for a single winner, two smaller ones per row for several. #}
                 {% set several = result.winners|length > 1 %}
                 <div class="space-y-6 text-center">
                     <p class="font-typewriter text-2xl">{{ several ? 'A vyhrávají…' : 'A vyhrává…' }}</p>
@@ -111,12 +111,25 @@
                         data-pool="{{ result.valid|map(c => c.username)|json_encode|e('html_attr') }}">
                         {% for winner in result.winners %}
                             {% set long = winner.username|length > 12 %}
-                            <div class="min-w-0 space-y-2 sm:w-60 sm:space-y-3 {{ several ? 'odd:last:col-span-2' : 'w-60' }}" data-winner>
-                                <div class="relative mx-auto flex items-center justify-center rounded-full bg-card ring-4 ring-wood-light ring-inset shadow-md {{ several ? 'size-36 border-[7px] p-4 sm:size-56 sm:border-[10px] sm:p-6' : 'size-56 border-[10px] p-6' }} border-wood">
-                                    <span class="absolute left-1/2 -translate-x-1/2 rounded-sm bg-wood {{ several ? '-top-3 h-4 w-5 sm:-top-4 sm:h-5 sm:w-6' : '-top-4 h-5 w-6' }}"></span>
-                                    <span class="absolute rounded-full border border-dashed border-primary {{ several ? 'inset-3 sm:inset-5' : 'inset-5' }}"></span>
-                                    <span class="font-typewriter break-words [overflow-wrap:anywhere] {{ several ? (long ? 'text-xs sm:text-base' : 'text-sm sm:text-xl') : (long ? 'text-base' : 'text-xl') }}" data-name="@{{ winner.username }}">@{{ winner.username }}</span>
-                                </div>
+                            <div class="min-w-0 space-y-2 sm:space-y-3 {{ brand.winner == 'ticket' ? 'sm:w-72' : 'sm:w-60' }} {{ several ? 'odd:last:col-span-2' : (brand.winner == 'ticket' ? 'w-72' : 'w-60') }}" data-winner>
+                                {% if brand.winner == 'ticket' %}
+                                    {# A café ticket: brand band, perforation with side notches, the name in the display font. #}
+                                    <div class="relative mx-auto overflow-hidden rounded-2xl bg-card text-center shadow-md ring-1 ring-border {{ several ? 'w-full' : 'w-72' }}">
+                                        <div class="bg-wood-light px-3 {{ several ? 'py-1.5 text-[9px] tracking-[0.2em] sm:py-2 sm:text-[11px] sm:tracking-[0.3em]' : 'py-2 text-[11px] tracking-[0.3em]' }} font-semibold uppercase">{{ brand.ticket }}</div>
+                                        <div class="relative border-t-2 border-dashed border-wood-light {{ several ? 'px-3 py-6 sm:px-5 sm:py-10' : 'px-5 py-10' }}">
+                                            <span class="absolute -left-3 -top-3 size-6 rounded-full bg-background"></span>
+                                            <span class="absolute -right-3 -top-3 size-6 rounded-full bg-background"></span>
+                                            <span class="block font-typewriter break-words [overflow-wrap:anywhere] {{ several ? (long ? 'text-sm sm:text-xl' : 'text-lg sm:text-2xl') : (long ? 'text-2xl' : 'text-3xl') }}" data-name="@{{ winner.username }}">@{{ winner.username }}</span>
+                                        </div>
+                                        <div class="pb-3 uppercase text-muted-foreground {{ several ? 'text-[7px] tracking-[0.15em] sm:text-[9px] sm:tracking-[0.3em]' : 'text-[9px] tracking-[0.3em]' }}">{{ brand.ticketFooter }}</div>
+                                    </div>
+                                {% else %}
+                                    <div class="relative mx-auto flex items-center justify-center rounded-full bg-card ring-4 ring-wood-light ring-inset shadow-md {{ several ? 'size-36 border-[7px] p-4 sm:size-56 sm:border-[10px] sm:p-6' : 'size-56 border-[10px] p-6' }} border-wood">
+                                        <span class="absolute left-1/2 -translate-x-1/2 rounded-sm bg-wood {{ several ? '-top-3 h-4 w-5 sm:-top-4 sm:h-5 sm:w-6' : '-top-4 h-5 w-6' }}"></span>
+                                        <span class="absolute rounded-full border border-dashed border-primary {{ several ? 'inset-3 sm:inset-5' : 'inset-5' }}"></span>
+                                        <span class="font-typewriter break-words [overflow-wrap:anywhere] {{ several ? (long ? 'text-xs sm:text-base' : 'text-sm sm:text-xl') : (long ? 'text-base' : 'text-xl') }}" data-name="@{{ winner.username }}">@{{ winner.username }}</span>
+                                    </div>
+                                {% endif %}
                                 <p class="line-clamp-3 px-1 text-xs text-muted-foreground sm:text-sm" data-quote>„{{ winner.text }}“</p>
                             </div>
                         {% else %}
@@ -128,25 +141,6 @@
                         <twig:Button type="button" size="lg" id="reveal" class="rounded-full px-10 text-base shadow-lg" hidden>Odhalit výherce ♥</twig:Button>
                     </div>
                 </div>
-
-                <div class="flex flex-wrap justify-center gap-3">
-                    <twig:Button type="submit" form="draw-form" variant="outline" class="rounded-full px-6">↻ Losovat znovu</twig:Button>
-                    <twig:Button as="a" href="{{ path(app.current_route) }}" variant="ghost" class="rounded-full px-6">Nové losování</twig:Button>
-                </div>
-
-                {% set criteria = result.criteria %}
-                {% set rules = [
-                    criteria.keyword ? 'obsahuje „' ~ criteria.keyword ~ '“',
-                    criteria.minMentions > 0 ? 'min. ' ~ criteria.minMentions ~ ' označení',
-                    criteria.onePerUser ? '1 los na účet' : 'los za každý komentář',
-                    criteria.includeReplies ? 'i odpovědi',
-                    criteria.excluded ? 'vyřazeno: @' ~ criteria.excluded|join(', @'),
-                ]|filter(rule => rule) %}
-                <ul class="flex flex-wrap justify-center gap-2 text-sm" aria-label="Pravidla losování">
-                    {% for rule in rules %}
-                        <li class="rounded-full border border-dashed border-wood bg-card px-3 py-1">{{ rule }}</li>
-                    {% endfor %}
-                </ul>
 
                 {# Story-highlight style circles. #}
                 <div class="flex justify-center gap-5 sm:gap-8">
@@ -164,9 +158,35 @@
                     {% endfor %}
                 </div>
 
+                <div class="flex flex-wrap justify-center gap-3">
+                    <twig:Button type="submit" form="draw-form" variant="outline" class="rounded-full px-6">↻ Losovat znovu</twig:Button>
+                    <twig:Button as="a" href="{{ path(app.current_route) }}" variant="ghost" class="rounded-full px-6">Nové losování</twig:Button>
+                </div>
+
                 <p class="text-center text-sm text-muted-foreground">
                     Vylosováno {{ result.drawnAt|date('j. n. Y, H:i:s') }} z {{ pasted }} vložených komentářů.
                 </p>
+
+                {% set criteria = result.criteria %}
+                {% set rules = [
+                    criteria.keyword ? 'obsahuje „' ~ criteria.keyword ~ '“',
+                    criteria.minMentions > 0 ? 'min. ' ~ criteria.minMentions ~ ' označení',
+                    criteria.onePerUser ? '1 los na účet' : 'los za každý komentář',
+                    criteria.includeReplies ? 'i odpovědi',
+                    criteria.excluded ? 'vyřazeno: @' ~ criteria.excluded|join(', @'),
+                ]|filter(rule => rule) %}
+                {# Below the counts: the phone screen shows winner and totals, the rules are one tap away. #}
+                <details class="group rounded-3xl bg-card shadow-sm">
+                    <summary class="flex cursor-pointer list-none items-center justify-between px-6 py-4 font-typewriter text-lg [&::-webkit-details-marker]:hidden">
+                        Pravidla losování
+                        <span class="text-muted-foreground transition-transform group-open:rotate-180">⌄</span>
+                    </summary>
+                    <ul class="flex flex-wrap gap-2 px-6 pb-6 text-sm" aria-label="Pravidla losování">
+                        {% for rule in rules %}
+                            <li class="rounded-full border border-dashed border-wood bg-card px-3 py-1">{{ rule }}</li>
+                        {% endfor %}
+                    </ul>
+                </details>
 
                 {# Kept collapsed with a neutral title: the result screen gets filmed, the check is for before or after. #}
                 <details class="group rounded-3xl bg-card shadow-sm">
