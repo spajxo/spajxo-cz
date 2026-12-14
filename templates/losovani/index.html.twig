@@ -28,14 +28,21 @@
             <div class="space-y-3">
                 <label class="block space-y-2">
                     <span class="{{ label }}">Komentáře</span>
-                    <textarea name="pasted" rows="6" required placeholder="# 1&#10;@jmeno | text komentáře&#10;↳ @jmeno | odpověď" class="{{ input }} font-mono text-sm">{{ form.pasted ?? '' }}</textarea>
+                    <textarea name="pasted" rows="6" required placeholder="Text zkopírovaný z instagram.com, nebo řádky od Clauda:&#10;@jmeno | text komentáře&#10;↳ @jmeno | odpověď" class="{{ input }} font-mono text-sm">{{ form.pasted ?? '' }}</textarea>
                 </label>
                 <details class="group rounded-2xl border border-dashed border-wood px-4 py-3 text-sm">
                     <summary class="flex cursor-pointer list-none items-center justify-between font-semibold [&::-webkit-details-marker]:hidden">
-                        Jak získat komentáře ze screenshotů
+                        Jak získat komentáře
                         <span class="text-muted-foreground transition-transform group-open:rotate-180">⌄</span>
                     </summary>
-                    <ol class="mt-3 list-decimal space-y-1 pl-5 text-muted-foreground">
+                    <p class="mt-3 font-semibold">Z webu Instagramu (nejrychlejší, v počítači)</p>
+                    <ol class="mt-1 list-decimal space-y-1 pl-5 text-muted-foreground">
+                        <li>Otevři příspěvek na instagram.com v prohlížeči.</li>
+                        <li>Klikej na <strong>⊕</strong> (Načíst další komentáře), dokud se nenačtou všechny. Odpovědi nerozbaluj.</li>
+                        <li>Označ celou stránku (<kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>A</kbd>), zkopíruj (<kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>C</kbd>) a vlož sem do pole Komentáře. Nic neupravuj, popisek příspěvku se vynechá sám.</li>
+                    </ol>
+                    <p class="mt-4 font-semibold">Ze screenshotů (v telefonu)</p>
+                    <ol class="mt-1 list-decimal space-y-1 pl-5 text-muted-foreground">
                         <li>V Instagramu udělej screenshoty všech komentářů pod příspěvkem.</li>
                         <li>Zkopíruj prompt níže a vlož ho do aplikace Claude, přilož screenshoty a odešli.</li>
                         <li>Odpověď (seznam řádků <code>@jméno | text</code>) zkopíruj a vlož do pole Komentáře.</li>
