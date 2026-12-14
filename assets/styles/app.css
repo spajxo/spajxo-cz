@@ -75,3 +75,33 @@ body {
     background-image: radial-gradient(rgb(201 160 114 / 0.12) 1px, transparent 1px);
     background-size: 6px 6px;
 }
+
+/* /losovani-visnovka: the look of bistro-visnovka.cz (white and warm cream, caramel #b58265, dark brown #5c4930,
+   Crimson Text headings over Work Sans, black tree-ring logo). */
+.theme-visnovka {
+    --font-sans: "Work Sans", ui-sans-serif, system-ui, sans-serif;
+    --font-display: "Crimson Text", ui-serif, Georgia, serif;
+
+    --color-background: #faf6f1;
+    --color-foreground: #3b2f22;
+    --color-card: #ffffff;
+    --color-card-foreground: #3b2f22;
+    --color-primary: #b58265;
+    --color-primary-foreground: #ffffff;
+    --color-secondary: #f3ebe2;
+    --color-secondary-foreground: #5c4930;
+    --color-muted: #f3ebe2;
+    --color-muted-foreground: #7a6a5a;
+    --color-accent: #f3ebe2;
+    --color-accent-foreground: #5c4930;
+    --color-destructive: #b5452f;
+    --color-border: #e7dccf;
+    --color-input: #e7dccf;
+    --color-ring: #b58265;
+
+    /* The /losovani template's hoop, ribbon and warning colors and its typewriter font, in Višňovka's palette. */
+    --font-typewriter: "Crimson Text", ui-serif, Georgia, serif;
+    --color-wood: #b58265;
+    --color-wood-light: #e9d7c9;
+    --color-coral: #9b1c2e;
+}
